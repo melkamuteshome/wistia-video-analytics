@@ -1,0 +1,36 @@
+name: Wistia Pipeline CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Validate Python syntax
+        run: python -m compileall -q src dashboard
+
+      - name: Install security scanner
+        run: pip install bandit
+
+      - name: Security validation
+        run: bandit -r src dashboard -ll
+
+      - name: CI validation completed
+        run: echo "Wistia pipeline CI passed"
