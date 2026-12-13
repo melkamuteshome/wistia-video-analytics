@@ -1,4 +1,3 @@
-
 import time
 
 import boto3
@@ -136,6 +135,17 @@ pages = {
     "Latest Media Statistics": "vw_latest_media_statistics"
 }
 
+# Static SQL allowlist: no user input is interpolated into SQL.
+QUERIES = {
+    "Executive Overview": "SELECT * FROM wistia_analytics_db.vw_video_performance",
+    "Daily Engagement": "SELECT * FROM wistia_analytics_db.vw_daily_engagement",
+    "Visitor Engagement": "SELECT * FROM wistia_analytics_db.vw_visitor_engagement",
+    "Geographical Performance": "SELECT * FROM wistia_analytics_db.vw_geographical_performance",
+    "Device and Browser Analysis": "SELECT * FROM wistia_analytics_db.vw_device_browser_analysis",
+    "Engagement and Retention": "SELECT * FROM wistia_analytics_db.vw_video_engagement_retention",
+    "Latest Media Statistics": "SELECT * FROM wistia_analytics_db.vw_latest_media_statistics",
+}
+
 page = st.sidebar.radio(
     "Select dashboard",
     list(pages.keys())
@@ -154,9 +164,7 @@ st.sidebar.write("Refresh cache: 15 minutes")
 # 4. Load selected view
 try:
     with st.spinner("Loading analytics from Athena..."):
-        df = run_query(
-            f"SELECT * FROM {DATABASE}.{pages[page]}"
-        )
+        df = run_query(QUERIES[page])
 except Exception as error:
     st.error(f"Athena query failed: {error}")
     st.stop()
