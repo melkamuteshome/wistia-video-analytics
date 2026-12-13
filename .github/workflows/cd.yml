@@ -1,0 +1,30 @@
+name: Wistia Pipeline CD
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  validate-aws-authentication:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::537528033959:role/wistia-github-deployment-policy
+          aws-region: us-east-1
+          role-session-name: WistiaGitHubDeployment
+
+      - name: Verify AWS authentication
+        run: aws sts get-caller-identity
+
+      - name: Authentication successful
+        run: echo "GitHub OIDC authentication successful."
