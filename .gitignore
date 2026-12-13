@@ -1,0 +1,48 @@
+
+# Python environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Credentials and secrets
+.env
+.env.*
+!.env.example
+.aws/
+*.pem
+*.key
+.streamlit/secrets.toml
+
+# Local data and logs
+data/
+logs/
+*.log
+*.parquet
+
+# AWS Lambda deployment packages
+lambda_package/
+*.zip
+
+# Temporary and backup files
+wistia_glue_deployed.py
+*.bak
+*.tmp
+
+# IDE settings
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+docs/api_exploration.txt
+
+docs/api_exploration.txt
