@@ -9,8 +9,10 @@ load_dotenv()
 API_TOKEN = os.getenv("WISTIA_API_TOKEN")
 MEDIA_IDS = os.getenv("WISTIA_MEDIA_IDS", "").split(",")
 
-if not API_TOKEN or API_TOKEN == "YOUR_AUTHORIZED_API_TOKEN":
-    raise ValueError("Configure your authorized API token in .env")
+# Reject missing credentials and example placeholder values.
+if not API_TOKEN or API_TOKEN == "YOUR_AUTHORIZED_API_TOKEN":  # nosec B105
+    raise ValueError("Configure your auth" \
+    "orized API token in .env")
 
 BASE_URL = "https://api.wistia.com/v1/stats/medias"
 

@@ -1,0 +1,12 @@
+
+2026-12-12 06:00:16        295 raw/ingestion_date=2026-12-12/run_id=109e8e4110d044eaae29ca3e1930a537/manifest.json
+2026-12-12 00:43:08        298 raw/ingestion_date=2026-12-12/run_id=32d1c174b1ed4102866697bbb38505b2/manifest.json
+2026-12-12 00:49:21        295 raw/ingestion_date=2026-12-12/run_id=c6fae3d8dad04b0eaed49c24e36e8ab8/manifest.json
+2026-12-12 19:30:13        295 raw/ingestion_date=2026-12-13/run_id=87ba59ddec9146f2b2d9dfb8b4d80b0c/manifest.json
+2026-12-13 06:00:17        295 raw/ingestion_date=2026-12-13/run_id=d83ae3d49da54cef8083b32edc81a5e4/manifest.json
+2026-12-14 06:00:17        295 raw/ingestion_date=2026-12-14/run_id=73969cb67c694af7b485cad7593e07b5/manifest.json
+2026-12-15 06:00:17        295 raw/ingestion_date=2026-12-15/run_id=46660582761342e089806705d158373c/manifest.json
+2026-12-16 06:00:17        295 raw/ingestion_date=2026-12-16/run_id=4e278a612cb34be1a5f81aa92e42c1b0/manifest.json
+2026-12-17 06:00:17        295 raw/ingestion_date=2026-12-17/run_id=731db78775af48aca45c240e45c1e6b4/manifest.json
+2026-12-18 06:00:18        295 raw/ingestion_date=2026-12-18/run_id=ee892d5627f94e7e9cf81c0a8d638572/manifest.json
+2026-12-19 06:00:17        295 raw/ingestion_date=2026-12-19/run_id=82d5c5c5c96d4692bdd9e28b744056da/manifest.json

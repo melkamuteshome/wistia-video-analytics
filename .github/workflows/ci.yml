@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   validate:
+    name: Test and Validate Pipeline
     runs-on: ubuntu-latest
 
     steps:
@@ -22,15 +23,45 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+          python -m pip check
 
       - name: Validate Python syntax
-        run: python -m compileall -q src dashboard
+        run: python -m compileall -q src dashboard tests scripts
 
-      - name: Install security scanner
-        run: pip install bandit
+      - name: Run automated tests and coverage
+        run: |
+          python -m pytest tests/ -v \
+            --cov=wistia_client \
+            --cov=lambda_ingest \
+            --cov-branch \
+            --cov-report=term-missing \
+            --cov-report=html \
+            --cov-report=xml \
+            --cov-fail-under=90 \
+            --junitxml=test-results.xml
 
       - name: Security validation
-        run: bandit -r src dashboard -ll
+        run: bandit -r src dashboard -l
+
+      - name: Upload test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wistia-test-reports
+          path: |
+            htmlcov/
+            coverage.xml
+            test-results.xml
+          retention-days: 30
 
       - name: CI validation completed
         run: echo "Wistia pipeline CI passed"

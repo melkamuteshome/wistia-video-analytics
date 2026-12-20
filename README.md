@@ -1,386 +1,478 @@
-# Wistia Video Analytics — End-to-End Data Engineering Project
+# Wistia Video Analytics — End-to-End Cloud Data Engineering Pipeline
 
-## 1. Project Overview
+**AWS | Python | PySpark | REST API | ETL | Athena | Dimensional Modeling | Data Quality | Business Intelligence**
 
-This project implements an end-to-end, cloud-native data engineering pipeline for collecting, processing, analyzing, and visualizing video engagement data from the Wistia Stats API.
+## 1. Executive Summary
 
-The solution leverages AWS serverless services, Python, PySpark, SQL, dimensional data modeling, and Streamlit to transform raw video analytics data into actionable business insights.
+An end-to-end AWS data pipeline that extracts video and audience analytics from the Wistia REST API, preserves raw data, transforms it into dimensional analytical datasets, and supports interactive business intelligence. The project demonstrates incremental ingestion, operational monitoring, distributed transformation and reproducible production verification.
 
-## 2. Business Objectives
+| Production metric | Result |
+|---|---:|
+| Consecutive ingestion dates validated | 8 |
+| Dataset count checks passed | 40/40 |
+| Failed dataset checks | 0 |
+| Raw records reconciled | 142 |
+| Analytical snapshot records | 154 |
+| Dimension / fact tables | 2 / 3 |
+| Analytical views | 7 |
+| Duplicate key groups detected | 0 |
+| Watermark validation | PASS |
 
-- Automate media-level and visitor-level data collection.
-- Monitor video performance and audience engagement.
-- Analyze geographical audience distribution.
-- Identify device and browser usage patterns.
-- Evaluate video engagement and retention.
-- Support data-driven marketing decisions.
-- Reduce manual reporting through automated data pipelines.
+**Validation period:** December 12–19, 2026. Raw and analytical counts cover different processing scopes and are not a direct source-to-target reconciliation.
 
-## 3. System Architecture
+## 2. Business Problem
+
+Video analytics are distributed across API endpoints, making historical reporting, engagement analysis and audience segmentation difficult. Manual extraction introduces operational overhead, inconsistent reporting and duplicate-data risks.
+
+## 3. Project Objectives
+
+- Automate paginated API extraction and incremental ingestion.
+- Preserve auditable raw data and persistent execution state.
+- Transform semi-structured data into analytical fact and dimension tables.
+- Provide reusable SQL analytics and dashboard capabilities.
+- Verify operational reliability with reproducible evidence.
+
+## 4. Solution Architecture
+
+![Wistia Video Analytics Architecture](docs/images/wistia_architecture.png)
+
+*Figure 1. End-to-end AWS cloud data engineering architecture for automated Wistia video analytics.*
 
 ```mermaid
-flowchart TD
-    A[Amazon EventBridge Scheduler] --> B[AWS Lambda]
-    S[AWS Secrets Manager] --> B
-    W[Wistia Stats API] <--> B
-    B --> C[Amazon S3 Raw Data]
-    B --> D[AWS Glue PySpark ETL]
-    C --> D
-    D --> E[Data Quality Validation]
-    E --> F[Amazon S3 Processed Parquet]
-    F --> G[Amazon Athena]
-    H[AWS Glue Data Catalog] --> G
-    G --> I[Streamlit Dashboards]
-    B --> J[Amazon CloudWatch]
-    D --> J
-    K[GitHub Actions CI/CD] -. Deployment .-> B
-    K -. Script Deployment .-> L[S3 ETL Scripts]
-    L --> D
+flowchart LR
+    A[Wistia REST API] --> C[AWS Lambda / Python]
+    B[EventBridge Scheduler] --> C
+    C --> D[S3 Raw JSON]
+    C --> E[S3 Manifests and Watermark]
+    D --> F[AWS Glue / PySpark]
+    F --> G[S3 Processed Parquet]
+    G --> H[Glue Data Catalog]
+    H --> I[Amazon Athena]
+    I --> J[SQL Views]
+    J --> K[Streamlit Dashboard]
+    C --> L[CloudWatch]
+    F --> L
+    D --> M[Python Verification]
+    E --> M
 ```
 
-## 4. Technology Stack
+## 5. Technology Stack
 
-| Technology | Purpose |
+| Technology | Responsibility |
 |---|---|
-| Python | API integration and ingestion |
-| Wistia Stats API | Video analytics data source |
-| AWS Lambda | Serverless data ingestion |
-| Amazon S3 | Raw and processed data storage |
-| AWS Glue | Distributed PySpark ETL |
-| PySpark | Data transformation and validation |
-| Apache Parquet | Columnar analytical storage |
-| AWS Glue Data Catalog | Table metadata management |
-| Amazon Athena | Serverless SQL analytics |
-| SQL | Business metrics and analytical views |
-| Streamlit | Interactive business dashboards |
-| Plotly | Interactive visualizations |
-| EventBridge Scheduler | Automated daily execution |
-| AWS Secrets Manager | Secure API credential storage |
-| AWS IAM | Access control |
-| Amazon CloudWatch | Logging and monitoring |
-| GitHub Actions | CI/CD automation |
-| OpenID Connect | Temporary AWS authentication |
-| Bandit | Python static security analysis |
-| Git and GitHub | Version control |
+| Python, Boto3 | API ingestion and verification |
+| AWS Lambda, EventBridge | Serverless ingestion and scheduling |
+| Amazon S3 | Raw, processed and state storage |
+| AWS Glue, PySpark | Distributed transformation |
+| Apache Parquet | Compressed analytical storage |
+| Glue Data Catalog, Athena | Metadata and serverless SQL |
+| Streamlit | Interactive analytics |
+| CloudWatch, IAM | Monitoring and access control |
+| Git, GitHub, AWS CLI, VS Code | Development and operations |
 
-## 5. Data Ingestion
+## 6. Data Sources
 
-The ingestion layer retrieves data from the Wistia API using a reusable Python API client.
-
-### Data Sources
-
-- Media metadata
-- Media statistics
-- Daily statistics
-- Viewing events
-- Visitor information
-
-### Ingestion Features
-
-- REST API authentication
-- Pagination
-- Incremental data extraction
-- Watermark-based processing
-- Initial historical data extraction
-- Two-day overlap for incremental extraction
-- API retry handling
-- Exponential backoff
-- Unique execution identifiers
-- Execution manifests
-- Secure credential retrieval
-
-Raw data is stored in Amazon S3 using ingestion-date and execution-ID partitions.
-
-## 6. Data Transformation
-
-AWS Glue executes a PySpark ETL job that transforms raw JSON data into structured analytical datasets.
-
-The transformation process includes:
-
-1. Reading successful ingestion batches.
-2. Schema processing.
-3. Data type conversion.
-4. Data cleaning.
-5. Duplicate removal.
-6. Dimension and fact table creation.
-7. Data quality validation.
-8. Writing processed datasets in Parquet format.
-
-## 7. Dimensional Data Model
-
-The analytical layer consists of two dimension tables and three fact tables.
-
-| Table | Type | Description |
-|---|---|---|
-| dim_media | Dimension | Video metadata |
-| dim_visitor | Dimension | Visitor attributes |
-| fact_daily_statistics | Fact | Daily video performance |
-| fact_media_statistics | Fact | Historical media statistics snapshots |
-| fact_viewing_events | Fact | Individual viewing events |
-
-## 8. Data Quality
-
-The pipeline implements validation rules to improve data reliability.
-
-- Primary key uniqueness
-- Null key detection
-- Duplicate detection
-- Referential integrity
-- Successful ingestion manifest filtering
-- Execution logging
-- Failure detection
-
-Data quality checks are performed before processed datasets are written.
-
-### Initial Validation Results
-
-| Table | Records | Duplicate Key Groups |
-|---|---:|---:|
-| dim_media | 2 | 0 |
-| dim_visitor | 23 | 0 |
-| fact_daily_statistics | 62 | 0 |
-| fact_media_statistics | 8 | 0 |
-| fact_viewing_events | 23 | 0 |
-| Total | 118 | 0 |
-
-These results represent initial development validation and will be updated following production execution.
-
-## 9. Amazon Athena Analytics
-
-The analytical database is:
-
-`wistia_analytics_db`
-
-Seven analytical views support business reporting:
-
-- vw_daily_engagement
-- vw_device_browser_analysis
-- vw_geographical_performance
-- vw_latest_media_statistics
-- vw_video_engagement_retention
-- vw_video_performance
-- vw_visitor_engagement
-
-These views provide reusable SQL-based business metrics for the dashboard layer.
-
-## 10. Interactive Dashboards
-
-The Streamlit application provides seven analytical pages:
-
-1. Executive Overview
-2. Daily Engagement
-3. Visitor Engagement
-4. Geographical Performance
-5. Device and Browser Analysis
-6. Engagement and Retention
-7. Latest Media Statistics
-
-The dashboards support interactive exploration of video performance and audience behavior.
-
-## 11. Preliminary Business Insights
-
-Initial development data indicates:
-
-- Mobile devices account for most observed visitor records.
-- Audience activity spans multiple geographical regions.
-- Video engagement varies significantly between media assets.
-- Video loading activity does not necessarily translate into video plays.
-- Engagement and retention metrics can support marketing optimization.
-
-These findings are preliminary and should not be generalized beyond the available sample.
-
-## 12. Pipeline Automation
-
-Amazon EventBridge Scheduler automatically invokes the ingestion Lambda function.
-
-The Lambda function retrieves API data, stores raw datasets in Amazon S3, and initiates the AWS Glue ETL job.
-
-AWS Glue processes the accumulated successful ingestion batches and updates the analytical datasets.
-
-The AWS ingestion and transformation pipeline operates independently of the local development computer.
-
-The Streamlit dashboard runs locally unless separately deployed.
-
-## 13. CI/CD Pipeline
-
-GitHub Actions provides continuous integration and manually triggered continuous delivery.
-
-### Continuous Integration
-
-- Python syntax validation
-- Bandit static security analysis
-
-### Continuous Delivery
-
-- Python environment configuration
-- Lambda dependency installation
-- Lambda ZIP package creation
-- Deployment package validation
-- AWS authentication using OIDC
-- Glue ETL script deployment
-- Lambda function deployment
-- Deployment status verification
-
-The CD workflow supports two execution modes:
-
-- Validation only
-- Production deployment
-
-Validation-only execution completed successfully.
-
-Actual automated production deployment remains pending verification.
-
-## 14. Security
-
-The project implements the following security measures:
-
-- API credentials stored in AWS Secrets Manager.
-- IAM roles for AWS service access.
-- Temporary GitHub Actions credentials through OIDC.
-- Environment variables for runtime configuration.
-- Separation of development and deployment dependencies.
-- Static Python security analysis.
-
-Sensitive credentials and private visitor data must not be committed to the repository.
-
-## 15. Production Execution
-
-The pipeline is configured for seven consecutive days of scheduled execution.
-
-| Parameter | Configuration |
+| Dataset | Purpose |
 |---|---|
-| Start date | December 13, 2026 |
-| Final scheduled run | December 19, 2026 |
-| Frequency | Daily |
-| Execution time | 6:00 AM EST |
-| Scheduler | Amazon EventBridge Scheduler |
-| Ingestion | AWS Lambda |
-| Transformation | AWS Glue |
+| Media metadata | Video identifiers and attributes |
+| Media statistics | Aggregated video performance |
+| Daily statistics | Daily engagement measurements |
+| Viewing events | Individual viewing activities |
+| Visitors | Audience attributes |
 
-### Production Execution Tracking
+## 7. Data Ingestion Pipeline
 
-| Day | Date | Ingestion | ETL | Validation |
-|---|---|---|---|---|
-| 1 | Dec 13 | Pending | Pending | Pending |
-| 2 | Dec 14 | Pending | Pending | Pending |
-| 3 | Dec 15 | Pending | Pending | Pending |
-| 4 | Dec 16 | Pending | Pending | Pending |
-| 5 | Dec 17 | Pending | Pending | Pending |
-| 6 | Dec 18 | Pending | Pending | Pending |
-| 7 | Dec 19 | Pending | Pending | Pending |
+Python and AWS Lambda handle authenticated REST API requests, pagination, date-based extraction, raw JSON persistence, execution identifiers, manifest generation and operational logging.
 
-Execution results will be updated using actual AWS logs and data validation evidence.
+```text
+raw/ingestion_date=YYYY-MM-DD/run_id=<unique-id>/
+    media_metadata
+    media_statistics
+    daily_statistics
+    viewing_events
+    visitors
+    manifest.json
+```
 
-## 16. Repository Structure
+## 8. Incremental Loading and Watermark Management
+
+Persistent state is maintained in `state/watermark.json`. The validated watermark recorded December 18, 2026 as the last successful extraction date, associated with the December 19 ingestion run. Overlapping extraction windows accommodate delayed source updates; downstream deduplication addresses repeated records.
+
+## 9. Manifest-Based Reconciliation
+
+Execution manifests record expected dataset counts. The verification script compares these counts against actual raw records in S3 and checks execution status, ingestion coverage and watermark consistency.
+
+## 10. Data Lake Architecture
+
+```text
+Amazon S3/
+├── raw/
+├── processed/
+│   ├── dim_media/
+│   ├── dim_visitor/
+│   ├── fact_daily_statistics/
+│   ├── fact_media_statistics/
+│   └── fact_viewing_events/
+└── state/watermark.json
+```
+
+The raw layer preserves source evidence, the processed layer provides structured Parquet datasets, and the state layer maintains incremental extraction metadata.
+
+## 11. AWS Glue and PySpark Transformation
+
+Transformation responsibilities include normalization, type conversion, schema alignment, duplicate handling, dimensional modeling and Parquet serialization.
+
+| Observed configuration | Value |
+|---|---|
+| Glue version | 5.0 |
+| Worker type | G.1X |
+| Capacity | 2 DPUs |
+| Format | Snappy-compressed Parquet |
+| Region | us-east-1 |
+
+## 12. Dimensional Data Model
+
+```mermaid
+erDiagram
+    DIM_MEDIA ||--o{ FACT_DAILY_STATISTICS : describes
+    DIM_MEDIA ||--o{ FACT_MEDIA_STATISTICS : describes
+    DIM_MEDIA ||--o{ FACT_VIEWING_EVENTS : describes
+    DIM_VISITOR ||--o{ FACT_VIEWING_EVENTS : generates
+```
+
+These are conceptual analytical relationships, not physically enforced foreign keys.
+
+## 13. Analytical Data Warehouse Layer
+
+Athena queries the processed S3 datasets through Glue Data Catalog in `wistia_analytics_db`.
+
+| Table | Records |
+|---|---:|
+| dim_media | 2 |
+| dim_visitor | 28 |
+| fact_daily_statistics | 74 |
+| fact_media_statistics | 22 |
+| fact_viewing_events | 28 |
+| **Total** | **154** |
+
+Snapshot observed December 20, 2026.
+
+## 14. Business Intelligence and SQL Analytics
+
+| View | Application |
+|---|---|
+| vw_daily_engagement | Engagement trends |
+| vw_device_browser_analysis | Device and browser usage |
+| vw_geographical_performance | Geographic audience distribution |
+| vw_latest_media_statistics | Latest video metrics |
+| vw_video_engagement_retention | Audience retention |
+| vw_video_performance | Comparative video performance |
+| vw_visitor_engagement | Visitor behavior |
+
+```sql
+SELECT * FROM wistia_analytics_db.vw_video_performance;
+```
+
+## 15. Interactive Analytics Dashboard
+
+Streamlit provides a presentation layer for video performance, engagement trends, audience retention, visitor behavior, geographic distribution and device analysis. Dashboard implementation files reside in `dashboard/`.
+
+## 16. Data Quality Framework
+
+| Validation | Method |
+|---|---|
+| Ingestion coverage | Expected versus observed dates |
+| Raw completeness | Manifest-to-record count checks |
+| Incremental state | Watermark verification |
+| Transformation | Glue execution history |
+| Storage | S3 Parquet object verification |
+| Analytical availability | Athena record counts |
+| Key uniqueness | SQL duplicate-group checks |
+
+Run the verification utility with authorized AWS access:
+
+```bash
+python scripts/verify_production.py
+```
+
+## 17. Eight-Day Production Validation
+
+| Ingestion date | Checks | Status |
+|---|---:|---|
+| 2026-12-12 | 5/5 | PASS |
+| 2026-12-13 | 5/5 | PASS |
+| 2026-12-14 | 5/5 | PASS |
+| 2026-12-15 | 5/5 | PASS |
+| 2026-12-16 | 5/5 | PASS |
+| 2026-12-17 | 5/5 | PASS |
+| 2026-12-18 | 5/5 | PASS |
+| 2026-12-19 | 5/5 | PASS |
+| **Total** | **40/40** | **PASS** |
+
+Eight consecutive ingestion dates exceed the seven-day observation requirement. Each selected successful execution reconciled with its manifest.
+### 17.1 AWS Glue Production Execution History
+
+The AWS Glue PySpark ETL pipeline successfully completed
+processing across eight consecutive calendar days,
+from December 12–19, 2026.
+
+- **Successful executions displayed:** 9
+- **Retries across displayed executions:** 0
+- **AWS Glue version:** 5.0
+- **Worker type:** G.1X
+- **Processing capacity:** 2 DPUs
+- **Average execution duration:** Approximately 2.6 minutes
+
+![AWS Glue Production Execution History](docs/production_evidence/05_glue_execution_history.png)
+
+The screenshot demonstrates successful production
+execution on AWS. Earlier unsuccessful executions
+are documented in the production validation report.
+
+## 18. Duplicate Detection and Data Integrity
+
+All five analytical tables returned zero duplicate groups for the evaluated keys. This does not establish comprehensive referential integrity, nullability, business-rule validation or full source-to-target reconciliation.
+
+## 19. Monitoring and Observability
+
+CloudWatch records ingestion outcomes and error messages. Glue execution history provides transformation status, duration and configuration. Early S3 permission errors and unsuccessful Glue executions were observed; subsequent runs succeeded. The evidence preserves this operational history rather than implying an error-free deployment.
+
+## 20. Performance and Storage Efficiency
+
+Five processed Parquet objects totaled approximately 23.2 KiB. Scheduled Glue runs from December 13–19 completed in roughly two to three minutes. These observations establish functional operation, not large-scale performance benchmarking. Serverless compute, incremental extraction and compressed storage support cost-conscious operation.
+
+## 21. Security and Governance
+
+The design uses authenticated API access and IAM-based AWS permissions. Credentials must remain outside version control. Review visitor data, account identifiers, logs and screenshots before publication. Least-privilege access, encryption and credential rotation should be enforced in deployment.
+
+## 22. CI/CD and Deployment Strategy
+
+Git and GitHub support version-controlled development. The intended CI/CD workflow includes automated testing, artifact generation, controlled deployment and post-deployment verification. Independent workflow-run evidence is required to establish successful CI/CD execution; ingestion validation alone does not establish it.
+
+## 23. Repository Structure
 
 ```text
 wistia-video-analytics/
-├── .github/
-│   └── workflows/
-│       ├── ci.yml
-│       └── cd.yml
 ├── dashboard/
-│   └── app.py
+├── data/
 ├── docs/
+│   └── production_evidence/
+├── infrastructure/
+├── lambda_package/
+├── scripts/verify_production.py
+├── sql/
 ├── src/
-│   ├── ingestion/
-│   │   ├── lambda_ingest.py
-│   │   ├── wistia_client.py
-│   │   ├── ingest.py
-│   │   ├── explore_api.py
-│   │   ├── explore_endpoints.py
-│   │   ├── test_connection.py
-│   │   └── validate_client.py
-│   └── transformation/
-│       ├── inspect_schema.py
-│       ├── wistia_etl.py
-│       └── wistia_glue_etl.py
+├── tests/
 ├── requirements.txt
 ├── requirements-lambda.txt
 ├── .gitignore
 └── README.md
 ```
 
-## 17. Local Dashboard Execution
+## 24. Installation and Local Development
 
-Create a Python virtual environment:
+Prerequisites: Python 3.11, Git, AWS CLI, authorized AWS credentials and Wistia API access.
 
-```powershell
-python -m venv .venv
+```bash
+ git clone https://github.com/melkamuteshome/wistia-video-analytics.git
+ cd wistia-video-analytics
+ python -m venv .venv
 ```
 
-Activate the environment:
+Windows PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
 ```
 
-Install the dashboard dependencies:
+Configure authorized AWS and Wistia access according to the deployment guide. Never commit credentials.
 
-```powershell
-python -m pip install -r requirements.txt
-python -m pip install streamlit pandas plotly pyarrow
+## 25. Deployment and Operational Workflow
+
+1. Configure AWS resources, IAM and API authentication.
+2. Deploy Lambda and configure scheduling.
+3. Extract and persist raw data, manifests and watermark state.
+4. Execute Glue transformations and register analytical tables.
+5. Query Athena views and consume dashboard results.
+6. Monitor executions and run production verification.
+
+## 26. Production Evidence and Documentation
+
+| Evidence | Purpose |
+|---|---|
+| [Production validation report](docs/production_evidence/PRODUCTION_VALIDATION_REPORT.md) | Detailed findings |
+| [Production summary](docs/production_evidence/production_summary.json) | Machine-readable results |
+| [CloudWatch history](docs/production_evidence/01_cloudwatch_execution_history.csv) | Ingestion logs |
+| [S3 manifests](docs/production_evidence/02_s3_manifest_listing.txt) | Execution inventory |
+| [Manifest reconciliation](docs/production_evidence/03_manifest_reconciliation.csv) | Dataset checks |
+| [Watermark](docs/production_evidence/04_watermark_validation.json) | Incremental state |
+| [Glue history](docs/production_evidence/05_glue_execution_history.png) | Transformation runs |
+| [Parquet verification](docs/production_evidence/06_processed_parquet_verification.txt) | Processed storage |
+| [Athena counts](docs/production_evidence/07_athena_record_counts.csv) | Analytical availability |
+| [Duplicate checks](docs/production_evidence/08_athena_duplicate_validation.csv) | Key uniqueness |
+| [Deployment guide](docs/deployment_guide.md) | Deployment |
+| [Data quality](docs/data_quality.md) | Validation methodology |
+| [Technology justification](docs/technology_justification.md) | Design rationale |
+| [Business insights](docs/business_insights.md) | Analytics applications |
+| [Presentation](docs/wistia_video_analytics_presentation.pptx) | Project overview |
+
+Review and sanitize evidence before publishing it.
+
+## 27. Engineering Design Decisions
+
+Lambda reduces infrastructure management; S3 separates raw, processed and state data; Glue and PySpark provide managed transformation; Parquet enables compressed columnar storage; Athena provides serverless SQL; manifests and watermarks support traceability and incremental processing.
+
+## 28. Engineering Challenges and Solutions
+
+| Challenge | Solution |
+|---|---|
+| Multiple API datasets | Modular extraction and pagination |
+| Delayed updates | Overlapping extraction windows |
+| Repeated records | Downstream deduplication |
+| Ingestion completeness | Manifest reconciliation |
+| Semi-structured data | PySpark normalization |
+| Operational failures | CloudWatch and Glue troubleshooting |
+| Analytical verification | Athena and Python validation |
+
+## 29. Business Value
+
+The platform supports centralized video analytics, consistent reporting, audience understanding, content optimization and reduced manual data collection. These are intended business benefits, not independently measured financial or productivity improvements.
+
+## 30. Professional Skills Demonstrated
+
+- **Data engineering:** API integration, ETL, incremental ingestion, data lakes, dimensional modeling, SQL and data quality.
+- **Cloud engineering:** AWS serverless services, IAM integration, monitoring and troubleshooting.
+- **Software engineering:** Python, modular development, Git, automated validation and technical documentation.
+- **Analytics and systems engineering:** KPI modeling, business intelligence, system design and engineering trade-off analysis.
+
+## 31. Project Status
+
+| Component | Status |
+|---|---|
+| API ingestion and watermark | Validated |
+| Glue transformations and Parquet storage | Verified |
+| Athena tables and analytical views | Implemented |
+| Manifest reconciliation | 40/40 passed |
+| Evaluated duplicate keys | Zero duplicate groups |
+| Operational monitoring | Verified |
+| CI/CD execution | Independent evidence pending |
+| Full source-to-target reconciliation | Not established by current evidence |
+
+## 32. Conclusion
+
+This project demonstrates the design, deployment and operational validation of an AWS data engineering solution integrating external APIs, serverless ingestion, distributed transformation, dimensional modeling and business intelligence. Eight consecutive validated ingestion dates and 40 successful dataset checks provide reproducible evidence of pipeline functionality.
+
+## 33. About the Author
+
+### Melkamu Teshome
+
+**Data Engineering | Data Science | Machine Learning | Artificial Intelligence | Agentic AI | Generative AI | Industrial & Systems Engineering**
+
+I am a multidisciplinary engineering and technology professional combining cloud data engineering, software development, advanced analytics, mathematical optimization and intelligent automation to build reliable data platforms, AI-driven solutions and optimized business systems. My background integrates academic research and practical engineering to address complex business and technical challenges.
+
+**GitHub:** [github.com/melkamuteshome](https://github.com/melkamuteshome)
+
+---
+
+*Designed, developed, deployed and validated as an end-to-end cloud data engineering portfolio project.*
+
+
+
+## Automated Testing and Code Quality
+
+The ingestion layer is validated through automated unit tests using mocked HTTP responses and AWS service clients.
+
+### Test Results
+
+| Metric | Result |
+|---|---|
+| Automated tests | 35/35 passed |
+| Failed tests | 0 |
+| Statement coverage | 100% |
+| Branch coverage | 100% |
+| Executable statements covered | 139/139 |
+| Branches covered | 30/30 |
+| Test execution time | 2.34 seconds |
+| CI coverage threshold | 90% |
+| Bandit lines scanned | 1,588 |
+| Low-severity security findings | 0 |
+| Medium-severity security findings | 0 |
+| High-severity security findings | 0 |
+| Static security analysis | Passed |
+
+### Testing Scope
+
+- Wistia API authentication and request handling
+- HTTP error handling and retry configuration
+- API pagination and event deduplication
+- Incremental data extraction
+- Watermark management
+- AWS Secrets Manager credential retrieval
+- Amazon S3 JSON storage
+- Manifest generation
+- AWS Glue job submission
+- Failure handling and connection cleanup
+
+### Testing Technologies
+
+| Technology | Purpose |
+|---|---|
+| Pytest | Automated unit testing |
+| Pytest-cov | Statement and branch coverage |
+| Responses | Mock HTTP API responses |
+| unittest.mock | Mock AWS service interactions |
+| Bandit | Python static security analysis |
+| GitHub Actions | Continuous integration and deployment |
+
+### Run Tests Locally
+
+Install development dependencies:
+
+```bash
+python -m pip install -r requirements-dev.txt
 ```
 
-Configure authorized AWS credentials and ensure access to Amazon Athena, Amazon S3, and the Glue Data Catalog.
+Execute automated tests with coverage:
 
-Run the dashboard:
-
-```powershell
-streamlit run dashboard/app.py
+```bash
+python -m pytest tests/ -v --cov=wistia_client --cov=lambda_ingest --cov-branch --cov-report=term-missing --cov-fail-under=90
 ```
 
-## 18. Design Decisions
+Generate an HTML coverage report:
 
-The architecture prioritizes:
+```bash
+python -m pytest tests/ --cov=wistia_client --cov=lambda_ingest --cov-branch --cov-report=html
+```
 
-- Serverless infrastructure
-- Cost efficiency
-- Incremental data ingestion
-- Secure credential management
-- Automated execution
-- Reproducible deployment
-- Data quality
-- Maintainability
-- Separation of ingestion, transformation, and analytics
+Run static security analysis:
 
-## 19. Limitations and Future Improvements
+```bash
+python -m bandit -r src dashboard -ll
+```
 
-- Expand the number of monitored videos.
-- Implement automated failure notifications.
-- Add stronger end-to-end integration tests.
-- Introduce automated production data quality reporting.
-- Improve incremental transformation efficiency.
-- Implement atomic dataset publication.
-- Add infrastructure as code.
-- Deploy the dashboard to a managed cloud environment.
-- Expand CI/CD deployment verification and rollback capabilities.
+### CI/CD Quality Gates
 
-## 20. Project Status
+The intended continuous integration workflow includes:
 
-- Architecture design: Completed
-- API ingestion: Implemented and tested
-- Cloud storage: Implemented
-- PySpark ETL: Implemented and tested
-- Data quality validation: Implemented
-- SQL analytics: Implemented and tested
-- Streamlit dashboards: Implemented and tested
-- Automated scheduling: Configured
-- CI/CD validation: Successful
-- Actual CI/CD deployment: Pending verification
-- Seven-day production execution: Pending
-- Final production validation: Pending
+- Python dependency installation and validation
+- Python syntax validation
+- Automated unit testing
+- Statement and branch coverage measurement
+- Minimum 90% ingestion code coverage enforcement
+- Bandit static security analysis
+- HTML and XML coverage report generation
+- JUnit test report generation
+- GitHub Actions artifact storage
 
-## 21. Author
+Production deployment is manually triggered and requires explicit deployment confirmation.
 
-**Melkamu Mengistnew Teshome, Ph.D.**
+### Testing Limitations
 
-Data Engineering | Data Science | Systems Engineering
+The reported 100% statement and branch coverage applies specifically to the Wistia API client and Lambda ingestion modules, not the entire data pipeline.
 
-GitHub: https://github.com/melkamuteshome
+AWS and HTTP operations are mocked during unit testing. Live pipeline execution is documented separately in the production validation evidence.
 
-## 22. Conclusion
+The ingestion watermark is currently updated before AWS Glue job submission. A downstream submission failure may therefore require separate recovery or reprocessing.
 
-This project demonstrates the implementation of an end-to-end cloud data engineering solution integrating REST APIs, serverless ingestion, distributed data processing, dimensional modeling, analytical SQL, interactive dashboards, and secure CI/CD automation.
-
-The solution establishes a foundation for automated video analytics and data-driven marketing decisions.
+The local automated tests have passed successfully. Final GitHub Actions execution and workflow verification are pending.

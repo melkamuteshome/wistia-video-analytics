@@ -1,0 +1,8 @@
+﻿2026-12-19 06:03:17    3.2 KiB processed/dim_media/part-00000-3f3b0fa2-78db-4391-8254-c47af7cc8e7a-c000.snappy.parquet
+2026-12-19 06:03:18    5.4 KiB processed/dim_visitor/part-00000-b8b7e02b-edcb-44eb-9743-a3f59cba8c6e-c000.snappy.parquet
+2026-12-19 06:03:19    3.0 KiB processed/fact_daily_statistics/part-00000-ff022dac-d7ad-43be-8a01-a85842883ac5-c000.snappy.parquet
+2026-12-19 06:03:20    3.1 KiB processed/fact_media_statistics/part-00000-3b4066e9-149f-42cf-8415-01b4d98affc9-c000.snappy.parquet
+2026-12-19 06:03:21    8.4 KiB processed/fact_viewing_events/part-00000-37e7c3f3-16ab-4ef5-a2d0-526312215839-c000.snappy.parquet
+
+Total Objects: 5
+   Total Size: 23.2 KiB

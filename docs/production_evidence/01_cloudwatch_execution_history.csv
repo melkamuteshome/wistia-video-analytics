@@ -1,0 +1,50 @@
+@timestamp,@message
+2026-12-12 05:39:25.645,"[ERROR]	2026-12-12T05:39:25.643Z	ae009364-2aa8-4119-843f-76ea049806c6	Ingestion failed
+Traceback (most recent call last):
+  File ""/var/task/lambda_ingest.py"", line 289, in lambda_handler
+    save_json(
+  File ""/var/task/lambda_ingest.py"", line 53, in save_json
+    s3.put_object(
+  File ""/var/task/botocore/client.py"", line 612, in _api_call
+    return self._make_api_call(operation_name, kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/var/task/botocore/context.py"", line 123, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File ""/var/task/botocore/client.py"", line 1100, in _make_api_call
+    raise error_class(parsed_response, operation_name)
+botocore.errorfactory.AccessDenied: An error occurred (AccessDenied) when calling the PutObject operation: User: REDACTED_AWS_ARN is not authorized to perform: s3:PutObject on resource: ""REDACTED_AWS_ARN"" because no identity-based policy allows the s3:PutObject action"
+2026-12-12 05:39:25.646,"[ERROR] AccessDenied: An error occurred (AccessDenied) when calling the PutObject operation: User: REDACTED_AWS_ARN is not authorized to perform: s3:PutObject on resource: ""REDACTED_AWS_ARN"" because no identity-based policy allows the s3:PutObject action
+Traceback (most recent call last):
+Â Â File ""/var/task/lambda_ingest.py"", line 289, in lambda_handler
+Â Â Â Â save_json(
+Â Â File ""/var/task/lambda_ingest.py"", line 53, in save_json
+Â Â Â Â s3.put_object(
+Â Â File ""/var/task/botocore/client.py"", line 612, in _api_call
+Â Â Â Â return self._make_api_call(operation_name, kwargs)
+Â Â File ""/var/task/botocore/context.py"", line 123, in wrapper
+Â Â Â Â return func(*args, **kwargs)
+Â Â File ""/var/task/botocore/client.py"", line 1100, in _make_api_call
+Â Â Â Â raise error_class(parsed_response, operation_name)"
+2026-12-12 05:43:07.521,"[INFO]	2026-12-12T05:43:07.521Z	42a29e49-25b3-457c-adc4-df4ede5461c1	Ingestion completed successfully
+"
+2026-12-12 05:49:20.916,"[INFO]	2026-12-12T05:49:20.916Z	6871b196-7446-4819-a773-d253cae32b30	Ingestion completed successfully
+"
+2026-12-12 11:00:15.884,"[INFO]	2026-12-12T11:00:15.884Z	ca6b1d29-30e5-484f-8080-a4665d1ff916	Ingestion completed successfully
+"
+2026-12-13 00:30:12.671,"[INFO]	2026-12-13T00:30:12.671Z	6fe13f50-baa4-4013-aee3-5769e43fa2a3	Ingestion completed successfully
+"
+2026-12-13 11:00:16.456,"[INFO]	2026-12-13T11:00:16.456Z	426b1e7a-b040-4929-aefc-fd094cd873b6	Ingestion completed successfully
+"
+2026-12-14 11:00:16.482,"[INFO]	2026-12-14T11:00:16.482Z	426b1fcc-3040-4929-aefc-fd094cd873b6	Ingestion completed successfully
+"
+2026-12-15 11:00:16.211,"[INFO]	2026-12-15T11:00:16.211Z	426b211d-b040-4929-aefc-fd094cd873b6	Ingestion completed successfully
+"
+2026-12-16 11:00:16.537,"[INFO]	2026-12-16T11:00:16.537Z	426b226f-3040-4929-aefc-fd094cd873b6	Ingestion completed successfully
+"
+2026-12-17 11:00:16.297,"[INFO]	2026-12-17T11:00:16.297Z	426b23c0-b040-4929-aefc-fd094cd873b6	Ingestion completed successfully
+"
+2026-12-18 11:00:17.526,"[INFO]	2026-12-18T11:00:17.526Z	426b2512-3040-4929-aefc-fd094cd873b6	Ingestion completed successfully
+"
+2026-12-19 11:00:16.535,"[INFO]	2026-12-19T11:00:16.535Z	426b2663-b040-4929-aefc-fd094cd873b6	Ingestion completed successfully
+"

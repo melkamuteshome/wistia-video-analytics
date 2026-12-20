@@ -1,0 +1,10 @@
+{
+    "expected_production_days": 8,
+    "validated_production_days": 8,
+    "expected_dataset_checks": 40,
+    "passed_checks": 40,
+    "failed_checks": 0,
+    "total_raw_records_read": 142,
+    "watermark_validation": "PASS",
+    "overall_status": "PASS"
+}

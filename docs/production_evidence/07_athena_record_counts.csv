@@ -1,0 +1,6 @@
+"dataset","record_count"
+"dim_visitor","28"
+"fact_media_statistics","22"
+"dim_media","2"
+"fact_viewing_events","28"
+"fact_daily_statistics","74"

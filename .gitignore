@@ -1,12 +1,18 @@
 
-# Python environment
+# ==========================================
+# Python Environment
+# ==========================================
 .venv/
 venv/
 __pycache__/
 *.pyc
+*.pyo
 .pytest_cache/
+.ipynb_checkpoints/
 
-# Credentials and secrets
+# ==========================================
+# Credentials and Secrets
+# ==========================================
 .env
 .env.*
 !.env.example
@@ -15,34 +21,65 @@ __pycache__/
 *.key
 .streamlit/secrets.toml
 
-# Local data and logs
+# ==========================================
+# Local Data and Logs
+# ==========================================
 data/
 logs/
 *.log
 *.parquet
 
-# AWS Lambda deployment packages
+# ==========================================
+# AWS Lambda Deployment Packages
+# ==========================================
 lambda_package/
 *.zip
 
-# Temporary and backup files
+# ==========================================
+# Temporary and Backup Files
+# ==========================================
 wistia_glue_deployed.py
+README_backup.md
+*_backup.md
 *.bak
+*.backup
 *.tmp
+*.temp
+*.swp
+*.old
+*~
 
-# IDE settings
+# ==========================================
+# IDE Settings
+# ==========================================
 .vscode/
 .idea/
 
-# Operating system files
+# ==========================================
+# Operating System Files
+# ==========================================
 .DS_Store
 Thumbs.db
+desktop.ini
 
-# Build artifacts
+# ==========================================
+# Build Artifacts
+# ==========================================
 build/
 dist/
 *.egg-info/
 
+# ==========================================
+# Internal API Exploration
+# ==========================================
 docs/api_exploration.txt
 
-docs/api_exploration.txt
+# Automated testing and coverage artifacts
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+test-results.xml
+__pycache__/
+*.pyc
