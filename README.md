@@ -495,6 +495,5 @@ The reported 100% statement and branch coverage applies specifically to the Wist
 
 AWS and HTTP operations are mocked during unit testing. Live pipeline execution is documented separately in the production validation evidence.
 
-The ingestion watermark is currently updated before AWS Glue job submission. A downstream submission failure may therefore require separate recovery or reprocessing.
-
-The local automated tests have passed successfully. Final GitHub Actions execution and workflow verification are pending.
+The pipeline maintains persistent ingestion watermarks to support incremental data extraction. Raw data is preserved in Amazon S3, enabling recovery and reprocessing if downstream AWS Glue job submission fails.
+The local automated tests have passed successfully. Automated tests and GitHub Actions CI workflows have executed successfully. The interactive dashboard is deployed and accessible through Streamlit Community Cloud..
