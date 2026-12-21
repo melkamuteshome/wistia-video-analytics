@@ -1,0 +1,25 @@
+{
+    "mode": "portfolio_demo",
+    "data_source": "synthetic",
+    "contains_production_data": false,
+    "generated_at": "2026-12-21T05:43:34.567147+00:00",
+    "reporting_start": "2026-11-01",
+    "reporting_end": "2026-11-30",
+    "random_seed": 42,
+    "total_datasets": 7,
+    "record_counts": {
+        "executive_overview": 6,
+        "daily_engagement": 30,
+        "visitor_engagement": 1500,
+        "geographical_performance": 6,
+        "device_browser_analysis": 20,
+        "engagement_retention": 6,
+        "latest_media_statistics": 6
+    },
+    "limitations": [
+        "All records are fictional.",
+        "No production data was accessed.",
+        "Visitor and media activity are independently simulated.",
+        "Metrics are for demonstration purposes only."
+    ]
+}

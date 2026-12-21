@@ -1,30 +1,78 @@
+import os
+import json
 import time
+from pathlib import Path
 
 import boto3
 import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+
+# ==========================================
 # 1. Configuration
+# ==========================================
+
+# AWS Production Configuration
 REGION = "us-east-1"
 DATABASE = "wistia_analytics_db"
 WORKGROUP = "primary"
+
 OUTPUT_LOCATION = (
     "s3://wistia-video-analytics-melkamu/athena-results/"
 )
 
+# ==========================================
+# Dashboard Operating Mode
+# ==========================================
+
+APP_MODE = os.getenv(
+    "WISTIA_APP_MODE", "demo"
+).strip().lower()
+
+DEMO_MODE = APP_MODE == "demo"
+
+# Local synthetic data directory
+DEMO_DATA_DIR = (
+    Path(__file__).resolve().parent / "demo_data"
+)
+
+# Dashboard-to-dataset mapping
+DEMO_FILES = {
+    "Executive Overview": "executive_overview.parquet",
+    "Daily Engagement": "daily_engagement.parquet",
+    "Visitor Engagement": "visitor_engagement.parquet",
+    "Geographical Performance": "geographical_performance.parquet",
+    "Device and Browser Analysis": "device_browser_analysis.parquet",
+    "Engagement and Retention": "engagement_retention.parquet",
+    "Latest Media Statistics": "latest_media_statistics.parquet",
+}
+
+# Streamlit page configuration
 st.set_page_config(
     page_title="Wistia Video Analytics",
     page_icon="📊",
     layout="wide"
 )
 
-athena = boto3.client("athena", region_name=REGION)
+
+# 2. Data source initialization
+if APP_MODE not in {"demo", "production"}:
+    st.error("Invalid WISTIA_APP_MODE. Use demo or production.")
+    st.stop()
 
 
-# 2. Athena query function
+@st.cache_resource(show_spinner=False)
+def get_athena_client():
+    return boto3.client("athena", region_name=REGION)
+
+
+# Athena query function
 @st.cache_data(ttl=900, show_spinner=False)
 def run_query(sql):
+    if DEMO_MODE:
+        raise RuntimeError("Athena is disabled in demo mode.")
+    athena = get_athena_client()
     response = athena.start_query_execution(
         QueryString=sql,
         QueryExecutionContext={
@@ -70,6 +118,7 @@ def run_query(sql):
 
     rows = []
     columns = []
+    metadata = []
     first_page = True
 
     for page in paginator.paginate(
@@ -116,7 +165,32 @@ def run_query(sql):
                 df[name], errors="coerce"
             )
 
+        elif dtype == "boolean":
+            df[name] = (df[name].astype("string").str.lower()
+                        .map({"true": True, "false": False}).astype("boolean"))
+
     return df
+
+
+@st.cache_data(show_spinner=False)
+def load_snapshot_metadata():
+    with (DEMO_DATA_DIR / "snapshot_metadata.json").open("r", encoding="utf-8") as file:
+        metadata = json.load(file)
+    if metadata.get("data_source") != "synthetic" or metadata.get("contains_production_data") is not False:
+        raise ValueError("Demo snapshot must be labeled synthetic.")
+    return metadata
+
+
+@st.cache_data(show_spinner=False)
+def load_demo_data(page_name):
+    load_snapshot_metadata()
+    return pd.read_parquet(DEMO_DATA_DIR / DEMO_FILES[page_name], engine="pyarrow")
+
+
+def load_dashboard_data(page_name):
+    if DEMO_MODE:
+        return load_demo_data(page_name)
+    return run_query(QUERIES[page_name])
 
 
 # 3. Dashboard navigation
@@ -156,17 +230,31 @@ if st.sidebar.button("Refresh Data"):
     st.rerun()
 
 st.sidebar.divider()
-st.sidebar.write("Data source: Amazon Athena")
-st.sidebar.write("Region: us-east-1")
-st.sidebar.write("Refresh cache: 15 minutes")
+if DEMO_MODE:
+    st.sidebar.success("Portfolio Demo Mode")
+    st.sidebar.write("Data source: Local Parquet")
+    st.sidebar.write("Data type: Synthetic")
+    try:
+        metadata = load_snapshot_metadata()
+        st.sidebar.write(f"Reporting start: {metadata['reporting_start']}")
+        st.sidebar.write(f"Reporting end: {metadata['reporting_end']}")
+    except (OSError, ValueError, KeyError):
+        st.error("Demo snapshot metadata is missing or invalid.")
+        st.stop()
+    st.info("Portfolio demonstration using fictional data. Visitor and media activity are independently simulated. No live AWS queries are executed.")
+else:
+    st.sidebar.info("Production Mode")
+    st.sidebar.write("Data source: Amazon Athena")
+    st.sidebar.write(f"Region: {REGION}")
+    st.sidebar.write("Refresh cache: 15 minutes")
 
 
 # 4. Load selected view
 try:
-    with st.spinner("Loading analytics from Athena..."):
-        df = run_query(QUERIES[page])
-except Exception as error:
-    st.error(f"Athena query failed: {error}")
+    with st.spinner("Loading portfolio analytics..." if DEMO_MODE else "Loading analytics from Athena..."):
+        df = load_dashboard_data(page)
+except Exception:
+    st.error("Unable to load the selected dataset. Check the data source configuration and required files.")
     st.stop()
 
 st.header(page)
@@ -203,7 +291,7 @@ if page == "Executive Overview":
                 color="media_name",
                 title="Video Plays"
             ),
-            use_container_width=True
+            width="stretch"
         )
 
     with right:
@@ -215,7 +303,7 @@ if page == "Executive Overview":
                 color="media_name",
                 title="Video Play Rate (%)"
             ),
-            use_container_width=True
+            width="stretch"
         )
 
     st.caption("Metrics reflect the reporting window of the video performance view.")
@@ -234,7 +322,7 @@ elif page == "Daily Engagement":
             markers=True,
             title="Daily Video Loads"
         ),
-        use_container_width=True
+        width="stretch"
     )
 
     st.plotly_chart(
@@ -245,7 +333,7 @@ elif page == "Daily Engagement":
             markers=True,
             title="Daily Video Plays"
         ),
-        use_container_width=True
+        width="stretch"
     )
 
     st.plotly_chart(
@@ -255,7 +343,7 @@ elif page == "Daily Engagement":
             y="play_rate_pct",
             title="Daily Play Rate (%)"
         ),
-        use_container_width=True
+        width="stretch"
     )
 
 
@@ -288,7 +376,7 @@ elif page == "Visitor Engagement":
             title="Visitor Segmentation",
             hole=0.4
         ),
-        use_container_width=True
+        width="stretch"
     )
 
     # Avoid displaying individual visitor identifiers.
@@ -313,7 +401,7 @@ elif page == "Geographical Performance":
             color="country",
             title="Unique Visitors by Region"
         ),
-        use_container_width=True
+        width="stretch"
     )
 
 
@@ -345,7 +433,7 @@ elif page == "Device and Browser Analysis":
                 title="Viewing Events by Device",
                 hole=0.4
             ),
-            use_container_width=True
+            width="stretch"
         )
 
     with right:
@@ -357,7 +445,7 @@ elif page == "Device and Browser Analysis":
                 color="browser",
                 title="Browser Usage"
             ),
-            use_container_width=True
+            width="stretch"
         )
 
 
@@ -372,7 +460,7 @@ elif page == "Engagement and Retention":
             color="media_name",
             title="Total Hours Watched"
         ),
-        use_container_width=True
+        width="stretch"
     )
 
     st.plotly_chart(
@@ -383,7 +471,7 @@ elif page == "Engagement and Retention":
             color="media_name",
             title="Video Play Rate (%)"
         ),
-        use_container_width=True
+        width="stretch"
     )
 
     if "engagement_raw" in df.columns:
@@ -397,7 +485,7 @@ elif page == "Engagement and Retention":
                 color="media_name",
                 title="Average Engagement (%)"
             ),
-            use_container_width=True
+            width="stretch"
         )
 
     st.caption(
@@ -434,7 +522,7 @@ elif page == "Latest Media Statistics":
             color="media_id",
             title="Latest Cumulative Video Plays"
         ),
-        use_container_width=True
+        width="stretch"
     )
 
     st.caption(
@@ -447,14 +535,14 @@ st.subheader("Detailed Analytics")
 
 st.dataframe(
     df,
-    use_container_width=True,
+    width="stretch",
     hide_index=True
 )
 
 st.download_button(
     label="Download Report as CSV",
     data=df.to_csv(index=False).encode("utf-8"),
-    file_name=f"{pages[page]}.csv",
+    file_name=f"{'demo_' if DEMO_MODE else ''}{pages[page]}.csv",
     mime="text/csv"
 )
 

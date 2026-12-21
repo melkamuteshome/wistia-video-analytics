@@ -30,6 +30,21 @@ logs/
 *.parquet
 
 # ==========================================
+# Synthetic Portfolio Demo Data
+# ==========================================
+# Allow only explicitly approved synthetic datasets.
+# Never store actual production data in these files.
+
+!/dashboard/demo_data/executive_overview.parquet
+!/dashboard/demo_data/daily_engagement.parquet
+!/dashboard/demo_data/visitor_engagement.parquet
+!/dashboard/demo_data/geographical_performance.parquet
+!/dashboard/demo_data/device_browser_analysis.parquet
+!/dashboard/demo_data/engagement_retention.parquet
+!/dashboard/demo_data/latest_media_statistics.parquet
+!/dashboard/demo_data/snapshot_metadata.json
+
+# ==========================================
 # AWS Lambda Deployment Packages
 # ==========================================
 lambda_package/
@@ -74,12 +89,15 @@ dist/
 # ==========================================
 docs/api_exploration.txt
 
-# Automated testing and coverage artifacts
-.pytest_cache/
+# ==========================================
+# Automated Testing and Coverage Artifacts
+# ==========================================
 .coverage
 .coverage.*
 htmlcov/
 coverage.xml
 test-results.xml
-__pycache__/
-*.pyc
+
+# ==========================================
+# End of .gitignore
+# ==========================================
