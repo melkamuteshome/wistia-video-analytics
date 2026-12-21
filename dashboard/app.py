@@ -233,7 +233,7 @@ st.sidebar.divider()
 if DEMO_MODE:
     st.sidebar.success("Portfolio Demo Mode")
     st.sidebar.write("Data source: Local Parquet")
-    st.sidebar.write("Data type: Synthetic")
+    st.sidebar.write("Data type: Simulated demonstration data")
     try:
         metadata = load_snapshot_metadata()
         st.sidebar.write(f"Reporting start: {metadata['reporting_start']}")
@@ -241,7 +241,11 @@ if DEMO_MODE:
     except (OSError, ValueError, KeyError):
         st.error("Demo snapshot metadata is missing or invalid.")
         st.stop()
-    st.info("Portfolio demonstration using fictional data. Visitor and media activity are independently simulated. No live AWS queries are executed.")
+    st.info(
+    "Explore video performance, audience engagement, and "
+    "marketing intelligence through an interactive demonstration "
+    "of an end-to-end AWS data engineering solution."
+)
 else:
     st.sidebar.info("Production Mode")
     st.sidebar.write("Data source: Amazon Athena")
