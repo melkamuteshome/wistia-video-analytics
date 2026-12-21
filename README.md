@@ -2,6 +2,28 @@
 
 **AWS | Python | PySpark | REST API | ETL | Athena | Dimensional Modeling | Data Quality | Business Intelligence**
 
+## 🚀 Live Interactive Dashboard
+
+[![Streamlit Dashboard](https://img.shields.io/badge/Streamlit-Launch_Dashboard-FF4B4B?logo=streamlit&logoColor=white)](https://wistia-video-analytics.streamlit.app)
+
+**[Explore the Live Dashboard](https://wistia-video-analytics.streamlit.app)**
+
+An interactive marketing intelligence platform showcasing the analytical capabilities of an end-to-end AWS data engineering solution.
+
+The dashboard provides seven analytical modules:
+
+- Executive Overview
+- Daily Engagement
+- Visitor Engagement
+- Geographical Performance
+- Device and Browser Analysis
+- Engagement and Retention
+- Latest Media Statistics
+
+Explore video performance, audience behavior, engagement trends, and actionable marketing insights through interactive visualizations and downloadable reports.
+
+The public dashboard uses a simulated demonstration dataset to protect production data privacy and provide unrestricted access without AWS credentials.
+
 ## 1. Executive Summary
 
 An end-to-end AWS data pipeline that extracts video and audience analytics from the Wistia REST API, preserves raw data, transforms it into dimensional analytical datasets, and supports interactive business intelligence. The project demonstrates incremental ingestion, operational monitoring, distributed transformation and reproducible production verification.
