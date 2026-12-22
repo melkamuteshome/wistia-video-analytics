@@ -70,23 +70,94 @@ Video analytics are distributed across API endpoints, making historical reportin
 
 *Figure 1. End-to-end AWS cloud data engineering architecture for automated Wistia video analytics.*
 
+### Data Pipeline & Processing Architecture
+
 ```mermaid
-flowchart LR
-    A[Wistia REST API] --> C[AWS Lambda / Python]
-    B[EventBridge Scheduler] --> C
-    C --> D[S3 Raw JSON]
-    C --> E[S3 Manifests and Watermark]
-    D --> F[AWS Glue / PySpark]
-    F --> G[S3 Processed Parquet]
-    G --> H[Glue Data Catalog]
-    H --> I[Amazon Athena]
-    I --> J[SQL Views]
-    J --> K[Streamlit Dashboard]
-    C --> L[CloudWatch]
-    F --> L
-    D --> M[Python Verification]
+flowchart TD
+    A["Wistia REST APIs"]
+    B["Amazon EventBridge Scheduler"]
+    C["AWS Lambda - Python Ingestion"]
+    D["Amazon S3 - Raw JSON"]
+    E["S3 - Manifests & Watermark"]
+    F["AWS Glue - PySpark ETL"]
+    G["Amazon S3 - Processed Parquet"]
+    H["AWS Glue Data Catalog"]
+    I["Amazon Athena - SQL Analytics"]
+    J["7 Analytical SQL Views"]
+    K["Streamlit - Public Dashboard"]
+    L["Amazon CloudWatch"]
+    M["Python - Data Validation"]
+    N["Simulated Demo Dataset"]
+    O["Video Performance"]
+    P["Audience Segmentation"]
+    Q["Engagement Analytics"]
+
+    A --> C
+    B --> C
+    C --> D
+    C --> E
+    E -.-> C
+    C -.-> L
+    D --> F
+    D --> M
     E --> M
+    F --> G
+    F -.-> L
+    G -.-> H
+    G --> I
+    H --> I
+    I --> J
+
+    N --> K
+    K --> O
+    K --> P
+    K --> Q
+
+    classDef source fill:#4285F4,color:#fff,stroke:#174EA6
+    classDef scheduler fill:#8C4FFF,color:#fff,stroke:#6030B5
+    classDef aws fill:#FF9900,color:#000,stroke:#D97706
+    classDef raw fill:#CD7F32,color:#000,stroke:#8B4513
+    classDef storage fill:#3F8624,color:#fff,stroke:#276419
+    classDef metadata fill:#8C4FFF,color:#fff,stroke:#6030B5
+    classDef analytics fill:#4053D6,color:#fff,stroke:#283A9E
+    classDef gold fill:#FFD700,color:#000,stroke:#D4A900
+    classDef dashboard fill:#FF4B4B,color:#fff,stroke:#CC3333
+    classDef monitoring fill:#24292E,color:#fff,stroke:#111827
+    classDef quality fill:#00897B,color:#fff,stroke:#00695C
+    classDef demo fill:#C0C0C0,color:#000,stroke:#808080
+
+    class A source
+    class B scheduler
+    class C,F aws
+    class D raw
+    class E,G storage
+    class H metadata
+    class I analytics
+    class J gold
+    class K dashboard
+    class L monitoring
+    class M quality
+    class N demo
+    class O,P,Q gold
 ```
+
+### Architectural Design
+
+- **API Integration:** Python-based AWS Lambda functions extract video engagement data from Wistia REST APIs using pagination and incremental ingestion.
+- **Workflow Scheduling:** Amazon EventBridge automates scheduled ingestion.
+- **Incremental Processing:** Persistent watermarks and overlapping extraction windows accommodate delayed source updates.
+- **Raw Data Storage:** Amazon S3 preserves extracted JSON records, execution manifests, and processing state.
+- **Distributed Processing:** AWS Glue and PySpark perform data transformation, deduplication, and dimensional modeling.
+- **Analytical Storage:** Apache Parquet provides columnar storage for two dimension tables and three fact tables.
+- **Metadata Management:** AWS Glue Data Catalog maintains analytical table definitions.
+- **SQL Analytics:** Amazon Athena exposes seven analytical views supporting video engagement analysis.
+- **Data Quality:** Python verification scripts reconcile dataset counts, ingestion coverage, and watermark consistency.
+- **Monitoring:** Amazon CloudWatch provides execution logs and operational visibility.
+- **Business Intelligence:** Streamlit provides seven interactive analytical modules covering video performance, audience behavior, and engagement.
+
+> **Dashboard Data Privacy:** The public Streamlit dashboard uses a simulated demonstration dataset to protect production data and support unrestricted access without AWS credentials.
+
+---
 
 ## 5. Technology Stack
 
