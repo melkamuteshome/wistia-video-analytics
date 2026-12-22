@@ -66,9 +66,7 @@ Video analytics are distributed across API endpoints, making historical reportin
 
 ## 4. Solution Architecture
 
-![Wistia Video Analytics Architecture](docs/images/wistia_architecture.png)
-
-*Figure 1. End-to-end AWS cloud data engineering architecture for automated Wistia video analytics.*
+[View Detailed AWS Architecture Diagram](docs/images/wistia_architecture.png)
 
 ### Data Pipeline & Processing Architecture
 
