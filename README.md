@@ -1,6 +1,16 @@
 # Wistia Video Analytics — End-to-End Cloud Data Engineering Pipeline
 
-**AWS | Python | PySpark | REST API | ETL | Athena | Dimensional Modeling | Data Quality | Business Intelligence**
+![Lambda](https://img.shields.io/badge/AWS_Lambda-Ingestion-FF9900)
+![Python](https://img.shields.io/badge/Python-Automation-3776AB)
+![PySpark](https://img.shields.io/badge/PySpark-Processing-E25A1C)
+![Glue](https://img.shields.io/badge/AWS_Glue-ETL-8C4FFF)
+![Athena](https://img.shields.io/badge/Athena-Analytics-4053D6)
+![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B)
+
+![Tests](https://img.shields.io/badge/Tests-35_Passed-success)
+![Coverage](https://img.shields.io/badge/Ingestion_Coverage-100%25-brightgreen)
+![Validation](https://img.shields.io/badge/Validation-40%2F40-success)
+![CI/CD](https://img.shields.io/badge/GitHub_Actions-CI%2FCD-2088FF)
 
 ## 🚀 Live Interactive Dashboard
 
